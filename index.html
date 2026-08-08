@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#7ec8ff">
+<title>数学跑酷 · Math Rush</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="game-container">
+  <!-- Three.js 渲染画布 -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- ===== 游戏 HUD ===== -->
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div class="hud-item hud-crowd"><span class="hud-icon">🧍</span><span id="hud-count">1</span></div>
+      <div class="hud-item hud-combo" id="hud-combo" style="display:none">连击 ×<span id="hud-combo-n">0</span></div>
+      <div class="hud-item hud-powerup" id="hud-powerup" style="display:none"></div>
+    </div>
+    <div class="hud-right">
+      <div class="hud-item hud-gold">🪙 <span id="hud-gold">0</span></div>
+      <div class="hud-item">分数 <span id="hud-score">0</span></div>
+      <div class="hud-item">距离 <span id="hud-dist">0</span>m</div>
+      <div class="hud-item">阶段 <span id="hud-stage">1</span></div>
+    </div>
+    <div class="hud-btns">
+      <button id="btn-mute" class="icon-btn" title="声音开关">🔊</button>
+      <button id="btn-pause" class="icon-btn" title="暂停">⏸</button>
+    </div>
+  </div>
+
+  <!-- ===== Boss 血条 ===== -->
+  <div id="boss-wrap" class="hidden">
+    <div id="boss-name">BOSS · 巨岩守卫</div>
+    <div id="boss-bar"><div id="boss-bar-fill"></div></div>
+    <div id="boss-hp-text"></div>
+  </div>
+
+  <!-- ===== 阶段/提示横幅 ===== -->
+  <div id="banner" class="hidden">
+    <div id="banner-text"></div>
+    <div id="banner-sub"></div>
+  </div>
+
+  <!-- ===== 开始界面 ===== -->
+  <div id="screen-menu" class="screen">
+    <div class="menu-card">
+      <h1 class="title">数学跑酷</h1>
+      <div class="subtitle">MATH RUSH</div>
+      <div class="high-score">🏆 历史最高分 <span id="menu-best">0</span></div>
+      <button id="btn-start" class="btn-primary">开始游戏</button>
+      <button id="btn-shop" class="btn-secondary">🛍 皮肤商店</button>
+      <button id="btn-ach" class="btn-secondary">🏆 成就</button>
+      <button id="btn-save" class="btn-secondary">💾 存档管理</button>
+      <div class="help">
+        <p>🎮 <b>A / D</b> 或 <b>← / →</b> 左右移动</p>
+        <p>🖱️ 按住鼠标拖动控制方向</p>
+        <p>📱 手机左右滑动控制</p>
+        <p>🚪 穿过运算门增减人数，打败 Boss 进入下一阶段！</p>
+        <p>🧮 人数越多伤害越高，注意别让队伍减到 0！</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 结束界面 ===== -->
+  <div id="screen-over" class="screen hidden">
+    <div class="menu-card">
+      <h2 class="over-title">游戏结束</h2>
+      <div id="over-record" class="record hidden">🎉 新纪录！</div>
+      <div class="stats">
+        <div class="stat"><span class="stat-n" id="over-score">0</span><span class="stat-l">本局得分</span></div>
+        <div class="stat"><span class="stat-n" id="over-dist">0</span><span class="stat-l">前进距离(m)</span></div>
+        <div class="stat"><span class="stat-n" id="over-boss">0</span><span class="stat-l">击败 Boss</span></div>
+        <div class="stat"><span class="stat-n" id="over-peak">1</span><span class="stat-l">最高人数</span></div>
+      </div>
+      <button id="btn-restart" class="btn-primary">再来一局</button>
+      <button id="btn-back" class="btn-secondary">返回主菜单</button>
+    </div>
+  </div>
+
+  <!-- ===== 成就界面 ===== -->
+  <div id="screen-ach" class="screen hidden">
+    <div class="menu-card ach-card">
+      <h2>🏆 成就</h2>
+      <div class="ach-gold">🪙 金币 <span id="ach-gold">0</span> · 已解锁 <span id="ach-count">0</span>/<span id="ach-total">0</span></div>
+      <div id="ach-list" class="ach-list"></div>
+      <button id="btn-ach-back" class="btn-secondary">返回</button>
+    </div>
+  </div>
+
+  <!-- ===== 存档管理 ===== -->
+  <div id="screen-save" class="screen hidden">
+    <div class="menu-card save-card">
+      <h2>💾 存档管理</h2>
+      <div class="save-info">
+        <p>游戏进度（最高分 / 金币 / 皮肤 / 成就）保存在浏览器中，
+        你可以把它<b>导出为单个存档文件</b>（<code>math_rush_save.json</code>）——
+        备份、拷贝到别的电脑，或修改后导入恢复。</p>
+      </div>
+      <div id="save-summary" class="save-summary"></div>
+      <input type="file" id="save-file" accept=".json,application/json" class="hidden" />
+      <button id="btn-save-export" class="btn-primary">📤 导出存档文件</button>
+      <button id="btn-save-import" class="btn-secondary">📥 导入存档文件</button>
+      <button id="btn-save-clear" class="btn-danger">🗑 清除全部存档</button>
+      <div id="save-msg" class="save-msg"></div>
+      <button id="btn-save-back" class="btn-secondary">返回</button>
+    </div>
+  </div>
+
+  <!-- ===== 皮肤商店 ===== -->
+  <div id="screen-shop" class="screen hidden">
+    <div class="menu-card shop-card">
+      <h2>🛍 皮肤商店</h2>
+      <div class="shop-gold">🪙 金币 <span id="shop-gold">0</span></div>
+      <div id="shop-list" class="shop-list"></div>
+      <button id="btn-shop-back" class="btn-secondary">返回</button>
+    </div>
+  </div>
+
+  <!-- ===== 暂停界面 ===== -->
+  <div id="screen-pause" class="screen hidden">
+    <div class="menu-card">
+      <h2>已暂停</h2>
+      <button id="btn-resume" class="btn-primary">继续游戏</button>
+      <button id="btn-pause-back" class="btn-secondary">返回主菜单</button>
+    </div>
+  </div>
+
+  <!-- 屏幕闪光层（受击/胜利特效） -->
+  <div id="flash"></div>
+  <!-- 移动端提示（点按任意处开始） -->
+  <div id="touch-hint" class="hidden"></div>
+</div>
+
+<!-- 脚本按依赖顺序加载（普通 script，可直接 file:// 双击运行） -->
+<script src="lib/three.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/save.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/achievements.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/crowd.js"></script>
+<script src="js/input.js"></script>
+<script src="js/difficulty.js"></script>
+<script src="js/gates.js"></script>
+<script src="js/obstacles.js"></script>
+<script src="js/mobs.js"></script>
+<script src="js/collision.js"></script>
+<script src="js/boss.js"></script>
+<script src="js/world.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

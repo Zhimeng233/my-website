@@ -1,0 +1,261 @@
+/* ============================================================
+   数学跑酷 Math Rush — 界面样式（简洁明亮卡通风，适配桌面/手机）
+   ============================================================ */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+  background: #8fd0ff;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#game-container { position: fixed; inset: 0; }
+#game-canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+
+.hidden { display: none !important; }
+
+/* ===== HUD ===== */
+#hud {
+  position: absolute; top: 0; left: 0; right: 0;
+  padding: max(10px, env(safe-area-inset-top)) 14px 0;
+  display: flex; justify-content: space-between; align-items: flex-start;
+  pointer-events: none; z-index: 10;
+}
+.hud-left, .hud-right { display: flex; flex-direction: column; gap: 6px; }
+.hud-item {
+  background: rgba(255,255,255,0.85);
+  border-radius: 12px; padding: 6px 14px;
+  font-size: 17px; font-weight: 700; color: #334;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  display: inline-flex; align-items: center; gap: 6px;
+  backdrop-filter: blur(4px);
+}
+.hud-crowd { color: #e8602a; font-size: 19px; }
+.hud-icon { font-size: 20px; }
+.hud-combo { color: #d99a00; border: 2px solid #ffd45e; }
+.hud-gold { color: #b8860b; }
+.hud-powerup { color: #2f6bff; border: 2px solid #9fd4ff; }
+.hud-btns { display: flex; gap: 8px; pointer-events: auto; }
+.icon-btn {
+  width: 42px; height: 42px; border: none; border-radius: 12px;
+  background: rgba(255,255,255,0.85); font-size: 19px; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+}
+.icon-btn:active { transform: scale(0.92); }
+
+/* ===== Boss 血条 ===== */
+#boss-wrap {
+  position: absolute; top: max(14px, env(safe-area-inset-top)); left: 50%;
+  transform: translateX(-50%);
+  width: min(480px, 86vw);
+  text-align: center; z-index: 10; pointer-events: none;
+}
+#boss-name {
+  color: #fff; font-weight: 800; font-size: 15px;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.5);
+  margin-bottom: 5px;
+}
+#boss-bar {
+  height: 16px; border-radius: 10px; overflow: hidden;
+  background: rgba(0,0,0,0.45); border: 2px solid rgba(255,255,255,0.7);
+}
+#boss-bar-fill {
+  height: 100%; width: 100%;
+  background: linear-gradient(90deg, #ff4d4d, #ff8c3a);
+  border-radius: 8px;
+  transition: width 0.15s linear;
+}
+#boss-hp-text { color: #fff; font-size: 12px; margin-top: 3px; text-shadow: 0 1px 3px rgba(0,0,0,0.5); }
+
+/* ===== 横幅 ===== */
+#banner {
+  position: absolute; top: 32%; left: 50%; transform: translate(-50%, -50%);
+  text-align: center; z-index: 12; pointer-events: none;
+  animation: bannerPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes bannerPop { from { opacity: 0; transform: translate(-50%, -50%) scale(0.4); } }
+#banner-text {
+  font-size: clamp(34px, 9vw, 64px); font-weight: 900; color: #fff;
+  text-shadow: 0 4px 0 rgba(0,0,0,0.25), 0 8px 24px rgba(0,0,0,0.35);
+  white-space: nowrap;
+}
+#banner-sub {
+  font-size: clamp(15px, 4vw, 22px); color: #fff; font-weight: 700; margin-top: 6px;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.4);
+}
+
+/* ===== 全屏遮罩界面 ===== */
+.screen {
+  position: absolute; inset: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(20, 40, 80, 0.35);
+  backdrop-filter: blur(3px);
+}
+.menu-card {
+  background: rgba(255,255,255,0.94);
+  border-radius: 24px; padding: 30px 34px;
+  width: min(440px, 92vw);
+  text-align: center;
+  box-shadow: 0 16px 50px rgba(0,0,0,0.3);
+  animation: cardIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes cardIn { from { opacity: 0; transform: translateY(30px) scale(0.9); } }
+.title {
+  font-size: clamp(40px, 10vw, 58px); font-weight: 900;
+  background: linear-gradient(135deg, #ff7a3c, #ff3d7f);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  letter-spacing: 4px;
+}
+.subtitle { color: #8a94a6; font-weight: 800; letter-spacing: 6px; margin: 2px 0 14px; font-size: 15px; }
+.high-score { color: #e8a100; font-weight: 800; font-size: 16px; margin-bottom: 18px; }
+
+.btn-primary, .btn-secondary {
+  display: block; width: 100%;
+  border: none; border-radius: 16px;
+  font-size: 19px; font-weight: 800; cursor: pointer;
+  padding: 14px 0; margin-top: 10px;
+  transition: transform 0.12s, filter 0.12s;
+}
+.btn-primary {
+  background: linear-gradient(135deg, #ffb03a, #ff6a3c);
+  color: #fff; box-shadow: 0 6px 18px rgba(255, 106, 60, 0.45);
+}
+.btn-secondary { background: #eef1f6; color: #556; }
+.btn-primary:active, .btn-secondary:active { transform: scale(0.96); }
+.btn-primary:hover { filter: brightness(1.06); }
+
+.help {
+  margin-top: 16px; text-align: left; color: #5b6472; font-size: 14px; line-height: 1.9;
+  background: #f4f7fb; border-radius: 14px; padding: 12px 16px;
+}
+.help p { margin: 2px 0; }
+
+.over-title { font-size: 30px; color: #334; margin-bottom: 4px; }
+.record {
+  color: #ff3d7f; font-weight: 900; font-size: 20px;
+  animation: blink 0.9s infinite alternate;
+}
+@keyframes blink { from { opacity: 1; } to { opacity: 0.4; } }
+.stats {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0 6px;
+}
+.stat {
+  background: #f4f7fb; border-radius: 14px; padding: 12px 6px;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.stat-n { font-size: 26px; font-weight: 900; color: #334; }
+.stat-l { font-size: 12px; color: #8a94a6; font-weight: 700; }
+
+/* ===== 屏幕闪光层 ===== */
+#flash {
+  position: absolute; inset: 0; z-index: 15; pointer-events: none;
+  background: #fff; opacity: 0;
+}
+#flash.hit { animation: flashHit 0.25s ease-out; }
+#flash.win { animation: flashWin 0.6s ease-out; }
+@keyframes flashHit { 0% { opacity: 0.5; } 100% { opacity: 0; } }
+@keyframes flashWin { 0% { opacity: 0.8; } 100% { opacity: 0; } }
+
+/* ===== 移动端提示 ===== */
+#touch-hint {
+  position: absolute; bottom: 60px; left: 50%; transform: translateX(-50%);
+  color: #fff; font-weight: 700; font-size: 15px; z-index: 11; pointer-events: none;
+  background: rgba(0,0,0,0.35); padding: 8px 18px; border-radius: 20px;
+}
+
+/* ===== 成就界面 ===== */
+.ach-card { width: min(560px, 94vw); max-height: 88vh; display: flex; flex-direction: column; }
+.ach-card h2 { color: #334; margin-bottom: 4px; }
+.ach-gold { color: #b8860b; font-weight: 800; font-size: 14px; margin: 4px 0 10px; }
+.ach-list { overflow-y: auto; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 2px; }
+.ach-item {
+  display: flex; align-items: center; gap: 12px;
+  background: #f4f7fb; border-radius: 12px; padding: 10px 14px;
+  border: 2px solid transparent;
+}
+.ach-item.unlocked { background: #f0fbe8; border-color: #8fd46a; }
+.ach-icon { font-size: 26px; width: 34px; text-align: center; }
+.ach-item:not(.unlocked) .ach-icon { filter: grayscale(1); opacity: 0.55; }
+.ach-info { flex: 1; }
+.ach-name { font-weight: 800; font-size: 15px; color: #334; }
+.ach-desc { font-size: 12px; color: #8a94a6; }
+.ach-right { text-align: right; min-width: 74px; }
+.ach-reward { font-size: 13px; font-weight: 800; color: #b8860b; }
+.ach-prog { font-size: 11px; color: #8a94a6; }
+.ach-prog-bar { height: 5px; border-radius: 3px; background: #e3e8ef; margin-top: 4px; overflow: hidden; }
+.ach-prog-bar i { display: block; height: 100%; background: #8fd46a; border-radius: 3px; }
+
+/* ===== 存档管理 ===== */
+.save-card { width: min(430px, 92vw); display: flex; flex-direction: column; gap: 10px; }
+.save-info { text-align: left; font-size: 13px; color: #667; line-height: 1.6; }
+.save-info code { background: #eef1f6; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+.save-summary {
+  text-align: left; font-size: 13px; color: #556; background: #f4f7fb;
+  border-radius: 10px; padding: 10px 14px; line-height: 1.8;
+}
+.save-msg { min-height: 20px; font-size: 13px; font-weight: 700; }
+.save-msg.ok { color: #2e9e4f; }
+.save-msg.err { color: #d64545; }
+.btn-danger {
+  background: #fbecec; color: #c0392b; border: 2px solid #e8b4b4;
+  padding: 11px 0; border-radius: 12px; font-size: 15px; font-weight: 800;
+  cursor: pointer; transition: all 0.15s;
+}
+.btn-danger:hover { background: #f7d9d9; }
+
+/* ===== 皮肤商店 ===== */
+.shop-card { width: min(560px, 94vw); max-height: 88vh; display: flex; flex-direction: column; }
+.shop-card h2 { color: #334; margin-bottom: 4px; }
+.shop-gold {
+  color: #b8860b; font-weight: 900; font-size: 18px; margin: 6px 0 12px;
+  background: #fff7e0; border-radius: 12px; padding: 8px;
+}
+.shop-list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px; overflow-y: auto; padding: 4px; flex: 1; min-height: 0;
+}
+.shop-section-title {
+  text-align: left; font-size: 14px; font-weight: 900; color: #556;
+  margin: 10px 4px 2px;
+}
+.shop-section-title:first-child { margin-top: 0; }
+.shop-track-preview {
+  width: 100%; height: 34px; border-radius: 10px;
+  display: flex; overflow: hidden;
+}
+.shop-track-preview i { display: block; flex: 1; }
+.skin-card {
+  background: #f4f7fb; border-radius: 14px; padding: 12px 8px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  border: 2px solid transparent;
+}
+.skin-card.equipped { border-color: #ffb03a; background: #fff6e8; }
+.skin-preview { display: flex; gap: 6px; }
+.skin-preview .dot { width: 22px; height: 22px; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+.skin-name { font-size: 13px; font-weight: 800; color: #445; }
+.skin-btn {
+  border: none; border-radius: 10px; padding: 7px 16px;
+  font-size: 13px; font-weight: 800; cursor: pointer; width: 100%;
+  background: #ffb03a; color: #fff;
+}
+.skin-btn:disabled { background: #dfe4ec; color: #99a; cursor: default; }
+
+/* ===== 手机端适配 ===== */
+@media (max-width: 720px) {
+  .hud-item { font-size: 14px; padding: 5px 10px; border-radius: 10px; }
+  .hud-crowd { font-size: 16px; }
+  .icon-btn { width: 38px; height: 38px; font-size: 16px; }
+  .menu-card { padding: 24px 20px; border-radius: 20px; }
+  .btn-primary, .btn-secondary { font-size: 17px; padding: 12px 0; }
+}
+
+/* 横屏小屏手机：降低卡片高度占用 */
+@media (max-height: 480px) and (max-width: 900px) {
+  .menu-card { padding: 14px 18px; }
+  .help { display: none; }
+  .high-score { margin-bottom: 8px; }
+}
